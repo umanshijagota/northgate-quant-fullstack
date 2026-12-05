@@ -1,4 +1,19 @@
-# Core Data & Numerical
+# Corenumpy==1.26.4
+pandas==2.2.2
+pyarrow==16.1.0
+scipy==1.13.1
+statsmodels==0.14.2
+PyYAML==6.0.1
+joblib==1.4.2
+yfinance==0.2.40
+pandas-datareader==0.10.0
+requests==2.32.3
+scikit-learn==1.5.0
+xgboost==2.0.3
+nltk==3.8.1
+PyPortfolioOpt==1.5.5
+streamlit==1.35.0
+plotly==5.22.0 Data & Numerical
 numpy==1.26.4
 pandas==2.2.2
 pyarrow==16.1.0
