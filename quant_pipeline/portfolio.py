@@ -16,6 +16,7 @@ PROCESSED_DIR = Path("data/processed")
 CACHE_DIR = Path("artifacts/cache")
 
 
+
 def optimize_portfolio(prices_wide: pd.DataFrame, risk_free_rate: float = 0.04, max_weight: float = 0.30, n_mc: int = 20000):
     mu = expected_returns.mean_historical_return(prices_wide)
     S = risk_models.CovarianceShrinkage(prices_wide).ledoit_wolf()
@@ -30,28 +31,34 @@ def optimize_portfolio(prices_wide: pd.DataFrame, risk_free_rate: float = 0.04, 
     min_vol_w = {k: round(float(v), 4) for k, v in ef_min.clean_weights().items()}
     mv_ret, mv_vol, mv_sharpe = ef_min.portfolio_performance(risk_free_rate=risk_free_rate)
 
-    # Monte Carlo cross-check (subsample 2,000 points for lightweight frontend JSON)
+    # Monte Carlo cross-check (subsample 1,500 points for lightweight frontend JSON)
     rng = np.random.default_rng(42)
-    n_assets = len(mu)
+    mu_arr = np.asarray(mu, dtype=float)
+    cov_arr = np.asarray(S, dtype=float)
+    n_assets = len(mu_arr)
+
     rand_w = rng.dirichlet(np.ones(n_assets), size=n_mc)
-    mc_rets = rand_w @ mu.values
-    mc_vols = np.sqrt(np.einsum("ij,jk,ik->i", rand_w, S.values, rand_w))
+    mc_rets = rand_w @ mu_arr
+    mc_vols = np.sqrt(np.einsum("ij,jk,ik->i", rand_w, cov_arr, rand_w))
     mc_sharpes = (mc_rets - risk_free_rate) / mc_vols
     sample_idx = rng.choice(n_mc, size=min(1500, n_mc), replace=False)
+
+    def _safe_float(val) -> float:
+        return round(float(val) if val is not None else 0.0, 4)
 
     return {
         "risk_free_rate": risk_free_rate,
         "max_sharpe": {
             "weights": max_sharpe_w,
-            "expected_return": round(float(ms_ret), 4),
-            "volatility": round(float(ms_vol), 4),
-            "sharpe": round(float(ms_sharpe), 4),
+            "expected_return": _safe_float(ms_ret),
+            "volatility": _safe_float(ms_vol),
+            "sharpe": _safe_float(ms_sharpe),
         },
         "min_volatility": {
             "weights": min_vol_w,
-            "expected_return": round(float(mv_ret), 4),
-            "volatility": round(float(mv_vol), 4),
-            "sharpe": round(float(mv_sharpe), 4),
+            "expected_return": _safe_float(mv_ret),
+            "volatility": _safe_float(mv_vol),
+            "sharpe": _safe_float(mv_sharpe),
         },
         "monte_carlo": {
             "returns": np.round(mc_rets[sample_idx], 4).tolist(),
@@ -104,9 +111,9 @@ def run_portfolio_optimization(cfg: dict) -> dict:
         "equal_weight": summarize(eq_daily),
         "benchmark": summarize(bench_test),
         "dates": [d.strftime("%Y-%m-%d") for d in opt_daily.index],
-        "cum_optimized": np.round((1 + opt_daily).cumprod().values, 4).tolist(),
-        "cum_equal_weight": np.round((1 + eq_daily).cumprod().values, 4).tolist(),
-        "cum_benchmark": np.round((1 + bench_test).cumprod().values, 4).tolist(),
+    "cum_optimized": (1 + opt_daily).cumprod().round(4).tolist(),
+        "cum_equal_weight": (1 + eq_daily).cumprod().round(4).tolist(),
+        "cum_benchmark": (1 + bench_test).cumprod().round(4).tolist(),
     }
 
     # Correlation matrix for Risk Dashboard
