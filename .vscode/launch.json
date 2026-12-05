@@ -1,0 +1,37 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. Run Quant Pipeline (Full Rebuild)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "quant_pipeline.run_all",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "2. Run FastAPI Backend (Uvicorn)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "backend.main:app",
+        "--reload",
+        "--port",
+        "8000"
+      ],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "3. Run Streamlit Dashboard (PRD Delivery)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": [
+        "run",
+        "dashboard/app.py"
+      ],
+      "console": "integratedTerminal"
+    }
+  ]
+}

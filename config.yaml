@@ -1,0 +1,43 @@
+seed: 42
+
+data:
+  universe: ["AAPL", "MSFT", "JPM", "XOM", "JNJ", "PG", "NVDA", "KO", "CAT", "HD"]
+  benchmark: "^GSPC"
+  vix: "^VIX"
+  fred_series: ["DGS10", "DGS3MO", "CPIAUCSL", "UNRATE"]
+  start_date: "2015-01-01"
+  max_ffill_days: 3
+  outlier_z_threshold: 5.0
+
+modeling:
+  target: "next_day_log_return"
+  sequence_length: 60
+  forecast_horizon: 1
+  splits:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  tscv_splits: 5
+  dl_epochs: 100
+  dl_batch_size: 64
+  dl_patience: 12
+
+sentiment:
+  market_close_hour: 16
+  use_finbert: true
+  fallback_to_vader: true
+
+portfolio:
+  default_risk_free_rate: 0.04
+  max_asset_weight: 0.30
+  monte_carlo_samples: 20000
+  rebalance_band: 0.05
+
+recommendations:
+  weights:
+    forecast: 0.50
+    sentiment: 0.25
+    risk: 0.25
+  thresholds:
+    buy: 0.35
+    sell: -0.35
