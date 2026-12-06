@@ -7,3 +7,4 @@ pyarrow
 PyYAML 
 fastapi
 uvicorn[standard] 
+PyPortfolioOpt
