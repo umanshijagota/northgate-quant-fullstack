@@ -1,6 +1,7 @@
 """FastAPI REST Backend serving cached artifacts & live portfolio/recommendation math."""
 from contextlib import asynccontextmanager
 import json
+import os
 from pathlib import Path
 import pandas as pd
 import yaml
@@ -48,7 +49,11 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://luminous-youtiao-1bb899.netlify.app"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://luminous-youtiao-1bb899.netlify.app",
+    ],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -155,3 +160,10 @@ def live_recommendations(req: RecommendationRequest):
         current_w=req.current_weights or None,
         band=req.rebalance_band,
     )
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    port = int(os.environ.get("PORT", 8000))
+    uvicorn.run("backend.main:app", host="0.0.0.0", port=port)
