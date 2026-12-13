@@ -59,6 +59,16 @@ app.add_middleware(
 )
 
 
+@app.get("/")
+def root():
+    return {
+        "service": "Northgate Quantitative Research API",
+        "status": "ok",
+        "docs": "/docs",
+        "health": "/api/v1/health",
+    }
+
+
 @app.get("/api/v1/health")
 def health():
     return {
